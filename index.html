@@ -1,0 +1,673 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>逻辑思维训练 - 数字-字母匹配任务</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#60a5fa',
+                        accent: '#2563eb',
+                        neutral: '#f3f4f6',
+                        'neutral-dark': '#9ca3af',
+                        success: '#10b981',
+                        error: '#ef4444',
+                        warning: '#f59e0b',
+                        info: '#3b82f6'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-in': 'slideIn 0.5s ease-in-out',
+                        'pulse-light': 'pulseLight 2s infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideIn: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        pulseLight: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.7' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            .text-shadow-lg {
+                text-shadow: 0 4px 8px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.08);
+            }
+            .bg-gradient-primary {
+                background: linear-gradient(135deg, theme('colors.primary'), theme('colors.accent'));
+            }
+            .transition-all-300 {
+                transition: all 0.3s ease;
+            }
+            .input-focus {
+                @apply focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none;
+            }
+            .btn-primary {
+                @apply bg-gradient-primary text-white font-medium py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all-300 transform hover:-translate-y-0.5 text-lg;
+            }
+            .btn-secondary {
+                @apply bg-white text-primary font-medium py-2 px-6 rounded-lg shadow-md hover:shadow-lg transition-all-300 transform hover:-translate-y-0.5 border border-primary;
+            }
+            .card {
+                @apply bg-white rounded-xl shadow-lg p-8 transition-all-300 hover:shadow-xl;
+            }
+            .card-hover {
+                @apply hover:scale-[1.02] transition-all-300;
+            }
+            .rule-item {
+                @apply flex items-center mb-1;
+            }
+            .rule-letter {
+                @apply w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold mr-2;
+            }
+            .rule-number {
+                @apply w-8 h-8 rounded-full bg-neutral text-primary flex items-center justify-center font-bold;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+    <!-- 背景音乐 -->
+    <audio id="bgMusic" loop="">
+        <source src="https://mp3tourl.com/audio/1779790234567-3b6e003b-cda2-41fc-a6de-656765ba87b1.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- 全局音乐按钮 - 固定在页面右上角 -->
+    <button id="musicButton" class="fixed top-6 right-6 flex items-center text-primary hover:text-accent transition-all-300 text-lg z-50">
+        <i class="fa fa-music mr-2"></i>
+        <span>BGM：由AI创作</span>
+    </button>
+
+    <!-- 页面容器 -->
+    <div id="app" class="container mx-auto px-4 py-8 max-w-5xl">
+        <!-- 登录页面 -->
+        <div id="loginPage" class="flex flex-col items-center justify-center min-h-[80vh] animate-fade-in">
+            <!-- 欢迎标题 - 放在卡片外部，放大 -->
+            <h1 class="text-4xl font-bold text-gray-800 mb-10 text-center">欢迎进行数字-字母匹配任务</h1>
+            
+            <!-- 登录卡片 - 只保留ID输入和按钮 -->
+            <div class="card w-full max-w-md card-hover">
+                <div class="mb-8">
+                    <label for="userId" class="block text-gray-700 font-medium mb-3 text-lg">请输入您的随机ID（必填）</label>
+                    <!-- 输入框：无任何占位文字 -->
+                    <input type="text" id="userId" class="w-full px-4 py-3 text-lg border border-gray-300 rounded-lg input-focus text-center" maxlength="20" autocomplete="off">
+                </div>
+                <button id="loginButton" class="w-full btn-primary opacity-50 cursor-not-allowed" disabled="">
+                    记录ID并继续
+                </button>
+            </div>
+        </div>
+
+        <!-- 任务说明页面 -->
+        <div id="instructionsPage" class="hidden animate-fade-in">
+            <div class="flex flex-col items-center justify-center min-h-[80vh]">
+                <div class="card w-full max-w-3xl">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center">任务说明</h1>
+                    <div class="space-y-4 text-gray-700">
+                        <p class="leading-relaxed" style="font-weight: normal; text-align: justify;">请您在安静无干扰的环境中完成本次任务，网页将播放<strong>由AI创作</strong>的背景音乐，用于营造沉浸实验氛围，帮助您进入任务状态。建议您佩戴耳机，并将音量调至合适大小，确保您能听到背景音乐。</p>
+                        <p class="leading-relaxed" style="text-align: justify;">任务正式开始前，您将进行热身训练，帮助您熟悉任务模式并确认网页显示正常。</p>
+                        <p class="leading-relaxed" style="text-align: justify; color: rgb(15, 34, 64);">热身完成后，您将正式开启匹配任务，请您在规定时间内快速准确完成输入。除基础奖励外，得分越高，您还将获得更多额外奖励。</p>
+    		        <p class="leading-relaxed" style="text-align: justify;">请您按系统提示逐步并独立完成任务，切勿中途退出或长时间停顿。</p>
+                        <p class="leading-relaxed font-medium mt-8" style="text-align: justify;">所有数据仅用于研究分析，我们会严格保护您的个人隐私，绝不泄露给第三方，请放心参与！</p>
+                    </div>
+                    <div class="text-center mt-8">
+                        <button id="playMusicButton" class="bg-primary hover:bg-accent text-white font-bold py-3 px-8 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 mb-4">
+                            <i class="fa fa-play mr-2"></i>播放背景音乐
+                        </button>
+                        <div id="startWarmupContainer" class="hidden">
+                            <button id="startWarmupButton" class="bg-primary hover:bg-accent text-white font-bold py-3 px-8 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105">
+                                我已阅读任务说明，开始热身
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 热身练习页面 -->
+        <div id="warmupPage" class="hidden animate-fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-bold text-gray-800">热身练习</h1>
+                <button id="musicButtonWarmup" class="flex items-center text-primary hover:text-accent transition-all-300 hidden">
+                    <i class="fa fa-music mr-2"></i>
+                    <span>BGM：由AI创作</span>
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- 左侧规则 -->
+                <div class="lg:col-span-1">
+                    <div class="card sticky top-4">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">字母-数字对应规则</h2>
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div class="rule-item"><div class="rule-letter">A</div><div class="rule-number">5</div></div>
+                            <div class="rule-item"><div class="rule-letter">B</div><div class="rule-number">21</div></div>
+                            <div class="rule-item"><div class="rule-letter">C</div><div class="rule-number">11</div></div>
+                            <div class="rule-item"><div class="rule-letter">D</div><div class="rule-number">2</div></div>
+                            <div class="rule-item"><div class="rule-letter">E</div><div class="rule-number">18</div></div>
+                            <div class="rule-item"><div class="rule-letter">F</div><div class="rule-number">25</div></div>
+                            <div class="rule-item"><div class="rule-letter">G</div><div class="rule-number">9</div></div>
+                            <div class="rule-item"><div class="rule-letter">H</div><div class="rule-number">14</div></div>
+                            <div class="rule-item"><div class="rule-letter">I</div><div class="rule-number">7</div></div>
+                            <div class="rule-item"><div class="rule-letter">J</div><div class="rule-number">23</div></div>
+                            <div class="rule-item"><div class="rule-letter">K</div><div class="rule-number">1</div></div>
+                            <div class="rule-item"><div class="rule-letter">L</div><div class="rule-number">16</div></div>
+                            <div class="rule-item"><div class="rule-letter">M</div><div class="rule-number">4</div></div>
+                            <div class="rule-item"><div class="rule-letter">N</div><div class="rule-number">22</div></div>
+                            <div class="rule-item"><div class="rule-letter">O</div><div class="rule-number">13</div></div>
+                            <div class="rule-item"><div class="rule-letter">P</div><div class="rule-number">8</div></div>
+                            <div class="rule-item"><div class="rule-letter">Q</div><div class="rule-number">26</div></div>
+                            <div class="rule-item"><div class="rule-letter">R</div><div class="rule-number">19</div></div>
+                            <div class="rule-item"><div class="rule-letter">S</div><div class="rule-number">12</div></div>
+                            <div class="rule-item"><div class="rule-letter">T</div><div class="rule-number">3</div></div>
+                            <div class="rule-item"><div class="rule-letter">U</div><div class="rule-number">15</div></div>
+                            <div class="rule-item"><div class="rule-letter">V</div><div class="rule-number">20</div></div>
+                            <div class="rule-item"><div class="rule-letter">W</div><div class="rule-number">6</div></div>
+                            <div class="rule-item"><div class="rule-letter">X</div><div class="rule-number">24</div></div>
+                            <div class="rule-item"><div class="rule-letter">Y</div><div class="rule-number">10</div></div>
+                            <div class="rule-item"><div class="rule-letter">Z</div><div class="rule-number">17</div></div>
+                        </div>
+
+                    </div>
+                </div>
+                
+                <!-- 右侧题目 -->
+                <div class="lg:col-span-2">
+                    <div class="card">
+                        <h2 class="text-xl font-bold text-gray-800 mb-6 text-center">请您输入与以下字母对应的数字</h2>
+                        <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                            <h3 class="font-bold text-gray-800 mb-2">任务说明</h3>
+                            <p class="text-gray-700">每道题会出现5个字母，请您根据左侧对应规则，直接输入对应的5个数字（中间无需空格）。</p>
+                            <p class="text-gray-700 mt-2">示例：题目为 A B C D E → 正确答案为 52111218</p>
+                        </div>
+                        <div class="flex justify-center mb-8">
+                            <div id="warmupQuestion" class="text-4xl font-bold text-gray-800 tracking-widest">
+                                A M X T Z
+                            </div>
+                        </div>
+                        <div class="mb-6">
+                            <input type="text" id="warmupAnswer" class="w-full px-4 py-3 text-2xl border-2 border-gray-300 rounded-lg input-focus text-center" placeholder="" maxlength="10" autocomplete="off" inputmode="numeric">
+                        </div>
+                        <div id="warmupFeedback" class="text-center mb-6 hidden">
+                            <p class="text-2xl font-bold text-success">回答正确！</p>
+                        </div>
+                        <div id="warmupButtonContainer" class="hidden">
+                            <button id="startTaskButton" class="w-full btn-primary">
+                                正式开始任务
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 正式任务页面 -->
+        <div id="taskPage" class="hidden animate-fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center">
+                    <div class="mr-6">
+                        <span class="text-gray-700 font-medium">剩余时间：</span>
+                        <span id="timer" class="text-2xl font-bold text-gray-800">08:00</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-700 font-medium">当前得分：</span>
+                        <span id="score" class="text-2xl font-bold text-primary">0</span>
+                    </div>
+                </div>
+                <button id="musicButtonTask" class="flex items-center text-primary hover:text-accent transition-all-300 hidden">
+                    <i class="fa fa-music mr-2"></i>
+                    <span>BGM：由AI创作</span>
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- 左侧规则 -->
+                <div class="lg:col-span-1">
+                    <div class="card sticky top-4">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">字母-数字对应规则</h2>
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div class="rule-item"><div class="rule-letter">A</div><div class="rule-number">5</div></div>
+                            <div class="rule-item"><div class="rule-letter">B</div><div class="rule-number">21</div></div>
+                            <div class="rule-item"><div class="rule-letter">C</div><div class="rule-number">11</div></div>
+                            <div class="rule-item"><div class="rule-letter">D</div><div class="rule-number">2</div></div>
+                            <div class="rule-item"><div class="rule-letter">E</div><div class="rule-number">18</div></div>
+                            <div class="rule-item"><div class="rule-letter">F</div><div class="rule-number">25</div></div>
+                            <div class="rule-item"><div class="rule-letter">G</div><div class="rule-number">9</div></div>
+                            <div class="rule-item"><div class="rule-letter">H</div><div class="rule-number">14</div></div>
+                            <div class="rule-item"><div class="rule-letter">I</div><div class="rule-number">7</div></div>
+                            <div class="rule-item"><div class="rule-letter">J</div><div class="rule-number">23</div></div>
+                            <div class="rule-item"><div class="rule-letter">K</div><div class="rule-number">1</div></div>
+                            <div class="rule-item"><div class="rule-letter">L</div><div class="rule-number">16</div></div>
+                            <div class="rule-item"><div class="rule-letter">M</div><div class="rule-number">4</div></div>
+                            <div class="rule-item"><div class="rule-letter">N</div><div class="rule-number">22</div></div>
+                            <div class="rule-item"><div class="rule-letter">O</div><div class="rule-number">13</div></div>
+                            <div class="rule-item"><div class="rule-letter">P</div><div class="rule-number">8</div></div>
+                            <div class="rule-item"><div class="rule-letter">Q</div><div class="rule-number">26</div></div>
+                            <div class="rule-item"><div class="rule-letter">R</div><div class="rule-number">19</div></div>
+                            <div class="rule-item"><div class="rule-letter">S</div><div class="rule-number">12</div></div>
+                            <div class="rule-item"><div class="rule-letter">T</div><div class="rule-number">3</div></div>
+                            <div class="rule-item"><div class="rule-letter">U</div><div class="rule-number">15</div></div>
+                            <div class="rule-item"><div class="rule-letter">V</div><div class="rule-number">20</div></div>
+                            <div class="rule-item"><div class="rule-letter">W</div><div class="rule-number">6</div></div>
+                            <div class="rule-item"><div class="rule-letter">X</div><div class="rule-number">24</div></div>
+                            <div class="rule-item"><div class="rule-letter">Y</div><div class="rule-number">10</div></div>
+                            <div class="rule-item"><div class="rule-letter">Z</div><div class="rule-number">17</div></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 右侧题目 -->
+                <div class="lg:col-span-2">
+                    <div class="card">
+                        <h2 class="text-xl font-bold text-gray-800 mb-6 text-center">请您输入与以下字母对应的数字</h2>
+                        <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                            <h3 class="font-bold text-gray-800 mb-2">任务说明</h3>
+                            <p class="text-gray-700">每道题会出现5个字母，请直接输入对应的5个数字（中间无需空格）。</p>
+                            <p class="text-gray-700 mt-2">答对一题得1分，必须回答正确才能进入下一题。</p>
+                            <p class="text-gray-700 mt-2">您有8分钟时间完成任务。</p>
+                        </div>
+                        <div class="flex justify-center mb-8">
+                            <div id="currentQuestion" class="text-4xl font-bold text-gray-800 tracking-widest">
+                                <!-- 题目将在这里动态显示 -->
+                            </div>
+                        </div>
+                        <div class="mb-6">
+                            <input type="text" id="taskAnswer" class="w-full px-4 py-3 text-2xl border-2 border-gray-300 rounded-lg input-focus text-center" placeholder="" maxlength="10" autocomplete="off" inputmode="numeric">
+                        </div>
+                        <div id="taskFeedback" class="text-center mb-6 hidden">
+                            <p id="feedbackText" class="text-2xl font-bold"></p>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-gray-700 font-medium"></span>
+                                <span id="currentQuestionNumber" class="font-bold text-gray-800"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 任务结束页面 -->
+        <div id="resultPage" class="hidden animate-fade-in">
+            <div class="flex justify-center min-h-[80vh] items-center">
+                <div class="card w-full max-w-2xl text-center">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-6">感谢您完成任务！</h1>
+                    <div class="mb-8">
+                        <p class="text-xl text-gray-700 mb-2">您的得分是：</p>
+                        <p id="finalScore" class="text-6xl font-bold text-primary">0</p>
+                    </div>
+                    <div class="bg-blue-50 p-6 rounded-lg mb-8">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">任务完成</h2>
+                        <p class="text-gray-700 mb-4">请返回见数平台，将此页面截图(同时截到得分与ID)记录并上传至见数平台中，作为问卷审核以及奖金发放依据。</p>
+                        <div class="flex justify-center">
+                            <button id="screenshotButton" class="btn-primary">
+                                <i class="fa fa-camera mr-2"></i>
+                                截图记录
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-gray-600">ID: <span id="resultUserId" class="font-medium"></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        const letterToNumber = {
+            'A': '5', 'B': '21', 'C': '11', 'D': '2', 'E': '18', 'F': '25', 'G': '9', 'H': '14', 'I': '7', 'J': '23',
+            'K': '1', 'L': '16', 'M': '4', 'N': '22', 'O': '13', 'P': '8', 'Q': '26', 'R': '19', 'S': '12', 'T': '3',
+            'U': '15', 'V': '20', 'W': '6', 'X': '24', 'Y': '10', 'Z': '17'
+        };
+        
+        let userId = '';
+        let score = 0;
+        let currentQuestionIndex = 0;
+        let questions = [];
+        let timerInterval = null;
+        let remainingTime = 8 * 60; // 8分钟，单位秒
+        
+        // DOM元素
+        const bgMusic = document.getElementById('bgMusic');
+        const loginPage = document.getElementById('loginPage');
+        const instructionsPage = document.getElementById('instructionsPage');
+        const warmupPage = document.getElementById('warmupPage');
+        const startWarmupButton = document.getElementById('startWarmupButton');
+        const playMusicButton = document.getElementById('playMusicButton');
+        const taskPage = document.getElementById('taskPage');
+        const resultPage = document.getElementById('resultPage');
+        
+        const userIdInput = document.getElementById('userId');
+        const loginButton = document.getElementById('loginButton');
+        const warmupAnswer = document.getElementById('warmupAnswer');
+        const warmupFeedback = document.getElementById('warmupFeedback');
+        const warmupButtonContainer = document.getElementById('warmupButtonContainer');
+        const startTaskButton = document.getElementById('startTaskButton');
+        const taskAnswer = document.getElementById('taskAnswer');
+        const taskFeedback = document.getElementById('taskFeedback');
+        const feedbackText = document.getElementById('feedbackText');
+        const currentQuestionElement = document.getElementById('currentQuestion');
+        const currentQuestionNumberElement = document.getElementById('currentQuestionNumber');
+        const timerElement = document.getElementById('timer');
+        const scoreElement = document.getElementById('score');
+        const finalScoreElement = document.getElementById('finalScore');
+        const resultUserIdElement = document.getElementById('resultUserId');
+        const screenshotButton = document.getElementById('screenshotButton');
+        
+        const musicButtons = [
+            document.getElementById('musicButton'),
+            document.getElementById('musicButtonWarmup'),
+            document.getElementById('musicButtonTask')
+        ];
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            // 移除自动播放音乐的调用
+            // playBackgroundMusic();
+            
+            // 防止复制粘贴
+            const preventCopyPaste = (e) => {
+                e.preventDefault();
+                return false;
+            };
+            
+            // 为所有输入框添加防止复制粘贴的事件监听
+            [userIdInput, warmupAnswer, taskAnswer].forEach(input => {
+                input.addEventListener('copy', preventCopyPaste);
+                input.addEventListener('paste', preventCopyPaste);
+                input.addEventListener('cut', preventCopyPaste);
+                input.addEventListener('contextmenu', preventCopyPaste);
+            });
+            
+            // 登录按钮状态监听
+            userIdInput.addEventListener('input', () => {
+                const isInputValid = userIdInput.value.trim().length > 0;
+                loginButton.disabled = !isInputValid;
+                loginButton.classList.toggle('opacity-50', !isInputValid);
+                loginButton.classList.toggle('cursor-not-allowed', !isInputValid);
+            });
+            
+            // 登录按钮点击事件
+            loginButton.addEventListener('click', () => {
+                userId = userIdInput.value.trim();
+                if (userId) {
+                    showInstructionsPage();
+                }
+            });
+            
+            // 播放背景音乐按钮点击事件
+            playMusicButton.addEventListener('click', () => {
+                playBackgroundMusic();
+                // 按钮颜色变浅
+                playMusicButton.classList.remove('bg-primary', 'hover:bg-accent');
+                playMusicButton.classList.add('bg-gray-300', 'hover:bg-gray-400', 'text-gray-600');
+                // 显示开始热身按钮容器
+                document.getElementById('startWarmupContainer').classList.remove('hidden');
+            });
+            
+            // 开始热身按钮点击事件
+            startWarmupButton.addEventListener('click', () => {
+                showWarmupPage();
+            });
+            
+            // 热身练习答案输入事件
+            warmupAnswer.addEventListener('input', () => {
+                const userAnswer = warmupAnswer.value.trim();
+                const correctAnswer = '5424317'; // A(5) M(4) X(24) T(3) Z(17)
+                
+                if (userAnswer === correctAnswer) {
+                    warmupFeedback.classList.remove('hidden');
+                    warmupButtonContainer.classList.remove('hidden');
+                    warmupAnswer.disabled = true;
+                }
+            });
+            
+            // 正式开始任务按钮点击事件
+            startTaskButton.addEventListener('click', () => {
+                showTaskPage();
+                startTimer();
+            });
+            
+            // 任务答案输入事件
+            taskAnswer.addEventListener('input', () => {
+                const userAnswer = taskAnswer.value.trim();
+                const currentQuestion = questions[currentQuestionIndex];
+                const correctAnswer = currentQuestion.answer;
+                
+                if (userAnswer === correctAnswer) {
+                    // 回答正确
+                    score++;
+                    scoreElement.textContent = score;
+                    
+                    // 显示正确反馈
+                    feedbackText.textContent = '回答正确！';
+                    feedbackText.className = 'text-2xl font-bold text-success';
+                    taskFeedback.classList.remove('hidden');
+                    
+                    // 禁用输入框
+                    taskAnswer.disabled = true;
+                    
+                    // 1秒后进入下一题
+                    setTimeout(() => {
+                        currentQuestionIndex++;
+                        if (currentQuestionIndex < questions.length) {
+                            showNextQuestion();
+                        } else {
+                            // 所有题目完成
+                            endTask();
+                        }
+                    }, 1000);
+                } else if (userAnswer.length === correctAnswer.length) {
+                    // 回答错误但输入长度正确
+                    feedbackText.textContent = '回答错误，请重试！';
+                    feedbackText.className = 'text-2xl font-bold text-error';
+                    taskFeedback.classList.remove('hidden');
+                    
+                    // 清空输入框
+                    setTimeout(() => {
+                        taskAnswer.value = '';
+                        taskFeedback.classList.add('hidden');
+                    }, 1000);
+                }
+            });
+            
+            // 截图按钮点击事件
+            screenshotButton.addEventListener('click', () => {
+                alert('请使用键盘快捷键截图：\nWindows: Win + Shift + S\nMac: Command + Shift + 4');
+            });
+            
+            // 音乐按钮点击事件
+            musicButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    if (bgMusic.paused) {
+                        bgMusic.play();
+                    } else {
+                        bgMusic.pause();
+                    }
+                });
+            });
+        });
+        
+        // 播放背景音乐
+        function playBackgroundMusic() {
+            // 尝试播放音乐，处理浏览器自动播放限制
+            const playPromise = bgMusic.play();
+            
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    // 音乐播放成功
+                    console.log('Background music started');
+                }).catch(error => {
+                    // 音乐播放失败（可能是因为浏览器自动播放限制）
+                    console.log('Background music autoplay prevented:', error);
+                    
+                    // 添加用户交互事件监听器，在用户交互后尝试播放
+                    document.addEventListener('click', () => {
+                        bgMusic.play().catch(e => console.log('Play failed:', e));
+                    }, { once: true });
+                    
+                    document.addEventListener('touchstart', () => {
+                        bgMusic.play().catch(e => console.log('Play failed:', e));
+                    }, { once: true });
+                });
+            }
+        }
+        
+        // 显示任务说明页面
+        function showInstructionsPage() {
+            loginPage.classList.add('hidden');
+            instructionsPage.classList.remove('hidden');
+            
+            // 显示音乐按钮
+            document.getElementById('musicButton').classList.remove('hidden');
+        }
+        
+        // 显示热身练习页面
+        function showWarmupPage() {
+            instructionsPage.classList.add('hidden');
+            warmupPage.classList.remove('hidden');
+            
+            // 重置热身练习
+            warmupAnswer.value = '';
+            warmupAnswer.disabled = false;
+            warmupFeedback.classList.add('hidden');
+            warmupButtonContainer.classList.add('hidden');
+            
+            // 聚焦到输入框
+            warmupAnswer.focus();
+        }
+        
+        // 显示正式任务页面
+        function showTaskPage() {
+            warmupPage.classList.add('hidden');
+            taskPage.classList.remove('hidden');
+            
+            // 生成题目
+            generateQuestions();
+            
+            // 显示第一题
+            showNextQuestion();
+            
+            // 更新UI
+            score = 0;
+            currentQuestionIndex = 0;
+            scoreElement.textContent = score;
+            updateTimerDisplay();
+        }
+        
+        // 显示任务结束页面
+        function showResultPage() {
+            taskPage.classList.add('hidden');
+            resultPage.classList.remove('hidden');
+            
+            // 停止计时器
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            
+            // 隐藏音乐按钮
+            document.getElementById('musicButton').classList.add('hidden');
+            
+            // 更新结果
+            finalScoreElement.textContent = score;
+            resultUserIdElement.textContent = userId;
+        }
+        
+        // 生成150个随机题目
+        function generateQuestions() {
+            questions = [];
+            const letters = Object.keys(letterToNumber);
+            
+            for (let i = 0; i < 150; i++) { 
+                // 随机选择5个不同的字母
+                const questionLetters = [];
+                while (questionLetters.length < 5) {
+                    const randomLetter = letters[Math.floor(Math.random() * letters.length)];
+                    if (!questionLetters.includes(randomLetter)) {
+                        questionLetters.push(randomLetter);
+                    }
+                }
+                
+                // 生成答案
+                const answer = questionLetters.map(letter => letterToNumber[letter]).join('');
+                
+                questions.push({
+                    letters: questionLetters,
+                    answer: answer
+                });
+            }
+            
+            // 随机打乱题目顺序
+            questions.sort(() => Math.random() - 0.5);
+        }
+        
+        // 显示下一题
+        function showNextQuestion() {
+            const question = questions[currentQuestionIndex];
+            
+            // 更新题目显示
+            currentQuestionElement.textContent = question.letters.join(' ');
+            currentQuestionNumberElement.textContent = `${currentQuestionIndex + 1}/${questions.length}`;
+            
+            // 重置输入框和反馈
+            taskAnswer.value = '';
+            taskAnswer.disabled = false;
+            taskFeedback.classList.add('hidden');
+            
+            // 聚焦到输入框
+            taskAnswer.focus();
+        }
+        
+        // 开始计时器
+        function startTimer() {
+            remainingTime = 8 * 60; // 重置为8分钟
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                remainingTime--;
+                updateTimerDisplay();
+                
+                if (remainingTime <= 0) {
+                    endTask();
+                }
+            }, 1000);
+        }
+        
+        // 更新计时器显示
+        function updateTimerDisplay() {
+            const minutes = Math.floor(remainingTime / 60);
+            const seconds = remainingTime % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // 结束任务
+        function endTask() {
+            showResultPage();
+        }
+    </script>
+
+</body></html>
